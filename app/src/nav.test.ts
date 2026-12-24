@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_BOAT } from "./config/boat";
-import { formatCourse, formatPosition, loadBoat, msToKnots, requiredClearance, requiredDepth } from "./nav";
+import { formatCourse, formatPosition, loadBoat, msToKnots, positionCaption, requiredClearance, requiredDepth, stepBoat } from "./nav";
 
 describe("boat limits", () => {
   it("adds the margins", () => {
@@ -25,4 +25,17 @@ describe("formatting", () => {
     expect(formatCourse(359.7)).toBe("000°");
   });
   it("converts speed", () => expect(msToKnots(1)).toBeCloseTo(1.944, 3));
+});
+
+describe("caption and steps", () => {
+  it("shows the position when there is no course", () => {
+    expect(positionCaption(59.5, 18.5, null, 8.4)).toEqual({ title: "59°30.000′N 018°30.000′E", detail: "Accuracy ±8 m", isPosition: true });
+    expect(positionCaption(59.5, 18.5, 90, 8).title).toBe("Course 090°");
+  });
+  it("steps without rounding drift and stops at the limits", () => {
+    expect(stepBoat(1.8, 1, [0.5, 3, 0.1])).toBe(1.9);
+    expect(stepBoat(1.8, -1, [0.5, 3, 0.1])).toBe(1.7);
+    expect(stepBoat(3, 1, [0.5, 3, 0.1])).toBe(3);
+    expect(stepBoat(5, 1, [2, 9, 0.5])).toBe(5.5);
+  });
 });

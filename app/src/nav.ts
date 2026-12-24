@@ -18,6 +18,21 @@ export function formatPosition(lat: number, lon: number): string {
 
 export const formatCourse = (deg: number) => `${String(Math.round(deg) % 360).padStart(3, "0")}°`;
 
+/* What the bottom of the chart says: the course when moving, the position when not. */
+export function positionCaption(lat: number, lon: number, course: number | null, accuracy: number) {
+  const position = formatPosition(lat, lon);
+  const within = `±${Math.round(accuracy)} m`;
+  return course === null
+    ? { title: position, detail: `Accuracy ${within}`, isPosition: true }
+    : { title: `Course ${formatCourse(course)}`, detail: `${position} · ${within}`, isPosition: false };
+}
+
+/* One press of minus or plus: stays on the step grid and inside the limits. */
+export function stepBoat(value: number, direction: 1 | -1, [min, max, step]: [number, number, number]) {
+  const next = (Math.round(value / step) + direction) * step;
+  return Math.min(max, Math.max(min, Number(next.toFixed(2))));
+}
+
 /* Stored boat data may be old or damaged: keep only finite numbers inside the limits. */
 export function loadBoat(json: string | null): Boat {
   const boat = { ...DEFAULT_BOAT };

@@ -32,7 +32,7 @@ Live at **https://felixbrodin.github.io/Nomad-C2/**. Every push to `main` is tes
 ## Using it
 
 - Right edge: Norwegian sea chart, sea marks, follow boat, course up, night, zoom.
-- Boat: draft, height and margins. They are saved on the device.
+- Boat: draft, height and margins, set with the slider or minus and plus. Saved on the device.
 - Dragging the chart stops following; press Follow to resume.
 
 ## Charts

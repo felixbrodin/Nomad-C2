@@ -3,7 +3,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import "./style.css";
 import { CHART_LAYERS, START_VIEW } from "./config/charts";
 import { BOAT_LIMITS, DEFAULT_BOAT, type Boat } from "./config/boat";
-import { formatCourse, formatPosition, loadBoat, msToKnots, requiredClearance, requiredDepth } from "./nav";
+import { formatPosition, loadBoat, msToKnots, positionCaption, requiredClearance, requiredDepth, stepBoat } from "./nav";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -17,6 +17,16 @@ const ICONS: Record<string, string> = {
   zoomin: "M12 5v14M5 12h14",
   zoomout: "M5 12h14",
 };
+
+/* Touch screens have no hover: a tapped tool says what it did. */
+let toastTimer = 0;
+function toast(text: string) {
+  $("toast").textContent = text;
+  $("toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => $("toast").classList.remove("show"), 1800);
+}
+const onOff = (name: string, on: boolean) => toast(`${name} ${on ? "on" : "off"}`);
 
 /* Map */
 const map = new maplibregl.Map({
@@ -50,6 +60,7 @@ for (const layer of CHART_LAYERS.filter((l) => !l.base)) {
   b.onclick = () => {
     const on = b.classList.toggle("on");
     map.setLayoutProperty(layer.id, "visibility", on ? "visible" : "none");
+    onOff(layer.name, on);
   };
   $("layers").append(b);
 }
@@ -89,6 +100,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 function noPosition(title: string, detail: string) {
+  $("course").classList.remove("position");
   $("course").textContent = title;
   $("position").textContent = detail;
   $("sog").textContent = "–";
@@ -107,8 +119,10 @@ if ("geolocation" in navigator) {
       boatEl.classList.toggle("nocourse", course === null);
       marker.setLngLat(fix.lngLat).setRotation(course ?? 0).addTo(map);
       $("sog").textContent = coords.speed === null ? "–" : msToKnots(coords.speed).toFixed(1);
-      $("course").textContent = course === null ? "No course" : `Course ${formatCourse(course)}`;
-      $("position").textContent = `${formatPosition(coords.latitude, coords.longitude)} · ±${Math.round(coords.accuracy)} m`;
+      const caption = positionCaption(coords.latitude, coords.longitude, course, coords.accuracy);
+      $("course").textContent = caption.title;
+      $("course").classList.toggle("position", caption.isPosition);
+      $("position").textContent = caption.detail;
       recentre();
     },
     (err) => noPosition("No position", err.code === err.PERMISSION_DENIED ? "Allow location access" : "Searching for satellites"),
@@ -123,13 +137,18 @@ if ("geolocation" in navigator) {
 
 /* Tools */
 $("follow").classList.add("on");
-$("follow").onclick = () => setFollow(!follow);
+$("follow").onclick = () => { setFollow(!follow); onOff("Follow boat", follow); };
 $("courseup").onclick = () => {
   courseUp = $("courseup").classList.toggle("on");
+  onOff("Course up", courseUp);
   if (courseUp) setFollow(true);
   else map.easeTo({ bearing: 0 });
 };
-$("night").onclick = () => document.body.classList.toggle("night", $("night").classList.toggle("on"));
+$("night").onclick = () => {
+  const on = $("night").classList.toggle("on");
+  document.body.classList.toggle("night", on);
+  onOff("Night", on);
+};
 $("zoomin").onclick = () => map.zoomIn();
 $("zoomout").onclick = () => map.zoomOut();
 map.on("dragstart", () => setFollow(false));
@@ -167,15 +186,27 @@ function renderBoat() {
   $("fields").replaceChildren(...(Object.keys(LABELS) as (keyof typeof BOAT_LIMITS)[]).map((key) => {
     const [label, unit] = LABELS[key];
     const [min, max, step] = BOAT_LIMITS[key];
-    const field = document.createElement("label");
+    const field = document.createElement("div");
     field.className = "field";
     field.innerHTML = `<div><span>${label}</span><output></output></div>
-      <input type="range" min="${min}" max="${max}" step="${step}" value="${boat[key]}">`;
+      <div class="adjust">
+        <button type="button" aria-label="${label}: less">−</button>
+        <input type="range" aria-label="${label}" min="${min}" max="${max}" step="${step}">
+        <button type="button" aria-label="${label}: more">+</button>
+      </div>`;
     const out = field.querySelector("output")!;
     const input = field.querySelector("input")!;
-    const paint = () => { out.textContent = `${boat[key].toFixed(1)} ${unit}`; };
-    input.oninput = () => { boat[key] = Number(input.value); paint(); paintLimits(); save(boat); };
-    paint();
+    const [less, more] = Array.from(field.querySelectorAll("button"));
+    const set = (v: number) => {
+      boat[key] = v;
+      input.value = String(v);
+      out.textContent = `${v.toFixed(1)} ${unit}`;
+      paintLimits();
+    };
+    input.oninput = () => { set(Number(input.value)); save(boat); };
+    less.onclick = () => { set(stepBoat(boat[key], -1, BOAT_LIMITS[key])); save(boat); };
+    more.onclick = () => { set(stepBoat(boat[key], 1, BOAT_LIMITS[key])); save(boat); };
+    set(boat[key]);
     return field;
   }));
   paintLimits();
