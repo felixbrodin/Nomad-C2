@@ -27,7 +27,7 @@ Open the address it prints (normally http://localhost:5173).
 
 Location only works when the app is served over **HTTPS** (or from `localhost` on the same device). Opening the computer's LAN address on the phone shows the chart but no position. Once the app is published on an HTTPS address: open it in Safari, tap Share, then **Add to Home Screen**.
 
-`.github/workflows/pages.yml` publishes to GitHub Pages when started by hand. Enable Pages (source: GitHub Actions) first. On a free GitHub plan Pages needs a public repository.
+Live at **https://felixbrodin.github.io/Nomad-C2/**. Every push to `main` is tested, built and published there by `.github/workflows/pages.yml`.
 
 ## Using it
 

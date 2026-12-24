@@ -2,7 +2,7 @@
 
 | Phase | Content | Status |
 |---|---|---|
-| 0 | Repository, phase tracker, README | Done 2026-12-24 (GitHub upload pending) |
+| 0 | Repository, phase tracker, README | Done 2026-12-24 |
 | 1 | Chart, position, boat profile; computer, iPad and iPhone views | Built, awaiting test on iPhone and iPad |
 | 2 | Pilot remote: ESP32 box on SeaTalk | Not started |
 | 3 | Routes: draw, GPX import | Not started |
@@ -16,7 +16,7 @@
 - [x] Position, speed, course, follow, course up, night
 - [x] Boat profile with required depth and clearance
 - [x] Layouts for computer, iPad, iPhone (checked in desktop Chrome; phone width in a frame)
-- [ ] HTTPS address for the phone
+- [x] HTTPS address for the phone: https://felixbrodin.github.io/Nomad-C2/
 - [ ] Test on a real iPhone and iPad, outdoors with position
 
 ## Open points
