@@ -2,7 +2,7 @@
 
 | Phase | Content | Status |
 |---|---|---|
-| 0 | Repository, phase tracker, README | Done 2026-12-24 |
+| 0 | Repository, phase tracker, README | Done 2026-12-24 (GitHub upload pending) |
 | 1 | Chart, position, boat profile; computer, iPad and iPhone views | Built, awaiting test on iPhone and iPad |
 | 2 | Pilot remote: ESP32 box on SeaTalk | Not started |
 | 3 | Routes: draw, GPX import | Not started |
