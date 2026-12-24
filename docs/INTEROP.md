@@ -4,7 +4,7 @@
 |---|---|---|
 | Chart tiles | XYZ / WMTS, Web Mercator | in use |
 | Position | W3C Geolocation (WGS 84) | in use |
-| Tiller pilot keys (Auto, Standby, ±1, ±10) | Raymarine SeaTalk 1 | planned, phase 2 |
+| Tiller pilot keys (Auto, Standby, ±1, ±10) | Raymarine SeaTalk 1 | written, untested (phase 2); also reads pilot status, datagram 84 |
 | Routes | GPX 1.1 import | planned, phase 3 |
 | Steering to a route | NMEA 0183 (RMB, APB) | planned, phase 5 |
 

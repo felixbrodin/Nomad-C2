@@ -4,7 +4,7 @@ A small box that listens and talks on the ST2000+ SeaTalk wire, so the phone can
 
 ![Wiring](wiring.svg)
 
-**Status: parts list and wiring only. The firmware is not written yet, so the box does nothing until it is.**
+**Status: the [firmware](../../firmware/README.md) is written but has not been tried on hardware.**
 
 The interface circuit (R1–R6, Q1, Q2, LM2596, CR1) follows [seatalk-pilot-bluetooth](https://github.com/PierreKzh/seatalk-pilot-bluetooth). Its author lists a stand-alone ST1000+/ST2000+ as **untested**. F1, CR2 and the TVS are added here for protection and are not part of that tested circuit. The controller board is also a different ESP32-C3 board, chosen for its external antenna.
 

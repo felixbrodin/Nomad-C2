@@ -4,7 +4,7 @@
 |---|---|---|
 | 0 | Repository, phase tracker, README | Done 2026-12-24 |
 | 1 | Chart, position, boat profile; computer, iPad and iPhone views | Built, awaiting test on iPhone and iPad |
-| 2 | Pilot remote: ESP32 box on SeaTalk | [Parts and wiring](docs/pilot-box/README.md) drafted; firmware not started |
+| 2 | Pilot remote: ESP32 box on SeaTalk | [Parts and wiring](docs/pilot-box/README.md) and [firmware](firmware/README.md) written; not yet tried on hardware |
 | 3 | Routes: draw, GPX import | Not started |
 | 4 | Weather (SMHI, MET Norway) | Not started |
 | 5 | Steering along a route | Not started |

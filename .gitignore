@@ -2,3 +2,5 @@ node_modules/
 dist/
 .env*
 *.log
+firmware/.pio/
+firmware/src/secrets.h

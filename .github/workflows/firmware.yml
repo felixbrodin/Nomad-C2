@@ -1,0 +1,22 @@
+name: Firmware
+on:
+  push:
+    paths: ["firmware/**", ".github/workflows/firmware.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: firmware
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install platformio
+      - run: pio test -e native
+      - name: Throwaway password, only to compile
+        run: printf '#pragma once\n#define WIFI_SSID "ci"\n#define WIFI_PASSWORD "ci-build-only"\n' > src/secrets.h
+      - run: pio run -e xiao -e xiao_readonly
