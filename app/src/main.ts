@@ -1,6 +1,7 @@
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./style.css";
+import { initRoutes, ROUTE_LAYERS, ROUTE_SOURCE } from "./routes-ui";
 import { CHART_LAYERS, START_VIEW } from "./config/charts";
 import { BOAT_LIMITS, DEFAULT_BOAT, type Boat } from "./config/boat";
 import { formatPosition, loadBoat, msToKnots, positionCaption, requiredClearance, requiredDepth, stepBoat } from "./nav";
@@ -20,11 +21,19 @@ const ICONS: Record<string, string> = {
 
 /* Touch screens have no hover: a tapped tool says what it did. */
 let toastTimer = 0;
-function toast(text: string) {
-  $("toast").textContent = text;
-  $("toast").classList.add("show");
+function toast(text: string, action?: { label: string; run: () => void }) {
+  const t = $("toast");
+  t.textContent = text;
+  if (action) {
+    const b = document.createElement("button");
+    b.textContent = action.label;
+    b.onclick = () => { t.classList.remove("show", "acts"); action.run(); };
+    t.append(b);
+  }
+  t.classList.toggle("acts", !!action);
+  t.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => $("toast").classList.remove("show"), 1800);
+  toastTimer = window.setTimeout(() => t.classList.remove("show", "acts"), action ? 7000 : 2500);
 }
 const onOff = (name: string, on: boolean) => toast(`${name} ${on ? "on" : "off"}`);
 
@@ -38,14 +47,20 @@ const map = new maplibregl.Map({
   hash: true,
   style: {
     version: 8,
-    sources: Object.fromEntries(CHART_LAYERS.map((l) => [l.id, {
-      type: "raster" as const, tiles: l.tiles, tileSize: 256, maxzoom: l.maxzoom,
-      attribution: l.attribution, ...(l.bounds ? { bounds: l.bounds } : {}),
-    }])),
-    layers: CHART_LAYERS.map((l) => ({
-      id: l.id, type: "raster" as const, source: l.id,
-      layout: { visibility: l.base || l.visible ? "visible" as const : "none" as const },
-    })),
+    sources: {
+      ...Object.fromEntries(CHART_LAYERS.map((l) => [l.id, {
+        type: "raster" as const, tiles: l.tiles, tileSize: 256, maxzoom: l.maxzoom,
+        attribution: l.attribution, ...(l.bounds ? { bounds: l.bounds } : {}),
+      }])),
+      route: ROUTE_SOURCE,
+    },
+    layers: [
+      ...CHART_LAYERS.map((l) => ({
+        id: l.id, type: "raster" as const, source: l.id,
+        layout: { visibility: l.base || l.visible ? "visible" as const : "none" as const },
+      })),
+      ...ROUTE_LAYERS,
+    ],
   },
 });
 map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-left");
@@ -157,12 +172,17 @@ map.on("dragstart", () => setFollow(false));
 map.on("mousemove", (e) => { $("cursor").textContent = `Pointer ${formatPosition(e.lngLat.lat, e.lngLat.wrap().lng)}`; });
 map.on("mouseout", () => { $("cursor").textContent = ""; });
 
+/* Stored boat: the routes use its cruising speed. */
+let boat = loadBoat(read());
+
 /* Screens */
 function show(screen: string) {
   document.body.dataset.screen = screen;
+  if (screen === "routes") routes.render(); // the cruising speed may have changed
   document.querySelectorAll("#nav button").forEach((b) =>
     b.classList.toggle("on", (b as HTMLElement).dataset.go === screen));
 }
+const routes = initRoutes({ map, show, toast, stopFollow: () => setFollow(false), speed: () => boat.cruiseSpeed });
 document.querySelectorAll<HTMLElement>("[data-go]").forEach((b) => { b.onclick = () => show(b.dataset.go!); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") show("chart"); });
 
@@ -179,7 +199,6 @@ const LABELS: Record<keyof typeof BOAT_LIMITS, [string, string]> = {
 function read(): string | null { try { return localStorage.getItem(KEY); } catch { return null; } }
 function save(b: Boat) { try { localStorage.setItem(KEY, JSON.stringify(b)); } catch { /* private mode */ } }
 
-let boat = loadBoat(read());
 
 function renderBoat() {
   $("boatname").textContent = boat.name;

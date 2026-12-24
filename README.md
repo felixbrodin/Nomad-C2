@@ -33,6 +33,7 @@ Live at **https://felixbrodin.github.io/Nomad-C2/**. Every push to `main` is tes
 
 - Right edge: Norwegian sea chart, sea marks, follow boat, course up, night, zoom.
 - Boat: draft, height and margins, set with the slider or minus and plus. Saved on the device.
+- Routes: import a GPX file (routes and tracks) or draw one by tapping. Shows courses (true), distances and time at your cruising speed. Saved on the device. **Not checked for depth or height.**
 - Dragging the chart stops following; press Follow to resume.
 
 ## Charts

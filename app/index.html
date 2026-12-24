@@ -17,6 +17,7 @@
   <div class="brand">Nomad C2</div>
   <nav id="nav">
     <button data-go="chart" class="on">Chart</button>
+    <button data-go="routes">Routes</button>
     <button data-go="boat">Boat</button>
   </nav>
   <div id="speed"><b id="sog">–</b><span>knots</span></div>
@@ -38,7 +39,7 @@
     <p id="position">Allow location access</p>
     <p id="cursor"></p>
   </div>
-  <aside id="sheet" aria-label="Boat">
+  <aside class="sheet" id="boatsheet" aria-label="Boat">
     <header><h2 id="boatname"></h2><button class="ghost" data-go="chart">Close</button></header>
     <div id="fields"></div>
     <dl id="limits">
@@ -47,6 +48,21 @@
     </dl>
     <footer><span>Aid to navigation only</span><button class="ghost" id="defaults">Defaults</button></footer>
   </aside>
+  <aside class="sheet" id="routesheet" aria-label="Routes">
+    <header><h2>Routes</h2><button class="ghost" data-go="chart">Close</button></header>
+    <div class="starts">
+      <button class="solid" id="import">Import GPX</button>
+      <button class="ghost" id="drawstart">Draw route</button>
+      <input type="file" id="gpxfile" hidden>
+    </div>
+    <p class="note" id="noroutes">Export a route from Navionics as GPX, then import it here.</p>
+    <div id="routelist"></div>
+    <footer><span>Routes are not checked for depth or height</span></footer>
+  </aside>
+  <div id="drawbar">
+    <p id="drawinfo"></p>
+    <div><button class="ghost" id="drawundo">Undo point</button><button class="ghost" id="drawcancel">Cancel</button><button class="solid" id="drawsave">Save</button></div>
+  </div>
   <script type="module" src="./src/main.ts"></script>
 </body>
 </html>
