@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b0a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Nomad C2">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-180.png">
+  <title>Nomad C2</title>
+</head>
+<body data-screen="chart">
+  <div id="map"></div>
+  <div class="brand">Nomad C2</div>
+  <nav id="nav">
+    <button data-go="chart" class="on">Chart</button>
+    <button data-go="boat">Boat</button>
+  </nav>
+  <div id="speed"><b id="sog">–</b><span>knots</span></div>
+  <div id="toggles">
+    <div class="tools" id="layers"></div>
+    <div class="tools">
+      <button id="follow" data-tip="Follow boat" aria-label="Follow boat"></button>
+      <button id="courseup" data-tip="Course up" aria-label="Course up"></button>
+      <button id="night" data-tip="Night" aria-label="Night"></button>
+    </div>
+    <div class="tools">
+      <button id="zoomin" data-tip="Zoom in" aria-label="Zoom in"></button>
+      <button id="zoomout" data-tip="Zoom out" aria-label="Zoom out"></button>
+    </div>
+  </div>
+  <div id="caption">
+    <h2 id="course">Waiting for position</h2>
+    <p id="position">Allow location access</p>
+    <p id="cursor"></p>
+  </div>
+  <aside id="sheet" aria-label="Boat">
+    <header><h2 id="boatname"></h2><button class="ghost" data-go="chart">Close</button></header>
+    <div id="fields"></div>
+    <dl id="limits">
+      <div><dt>Least water depth</dt><dd id="needdepth"></dd></div>
+      <div><dt>Least overhead clearance</dt><dd id="needheight"></dd></div>
+    </dl>
+    <footer><span>Aid to navigation only</span><button class="ghost" id="defaults">Defaults</button></footer>
+  </aside>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>
