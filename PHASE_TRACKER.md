@@ -1,5 +1,14 @@
 # Phase tracker
 
+**Paused 2026-12-26** at the owner's request. Nothing is being built until the owner asks to continue.
+
+## Where we left off
+- Live: https://felixbrodin.github.io/Nomad-C2/ (every push to main publishes the web app).
+- Built and published: chart and boat profile (phase 1), GPX import and drawing routes (phase 3).
+- Pilot box (phase 2): parts list, wiring and firmware are written. The firmware builds and passes its tests in GitHub Actions; no hardware yet.
+- Waiting on the owner: test on iPhone and iPad, import a real Navionics GPX, confirm the draft, buy the pilot box parts.
+- Next to build: phase 4, weather.
+
 | Phase | Content | Status |
 |---|---|---|
 | 0 | Repository, phase tracker, README | Done 2026-12-24 |
